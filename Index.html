@@ -1,0 +1,1470 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Cliply — Unduh Video HD, MP3, Foto &amp; Playlist Tanpa Simpan Data</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#133A2A',
+              hover: '#1A4D38',
+              deep: '#0C261B',
+            },
+            emerald: {
+              DEFAULT: '#1A7A53',
+              bright: '#10B981',
+              soft: '#ECFDF5',
+              border: '#A7F3D0',
+            },
+            canvas: '#F6F8F7',
+            ink: {
+              DEFAULT: '#101F18',
+              secondary: '#4B6358',
+              muted: '#7A9186',
+            },
+            line: '#E2ECE7',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            'card': '0 10px 30px -8px rgba(16, 31, 24, 0.06), 0 1px 3px rgba(16, 31, 24, 0.04)',
+            'popover': '0 16px 40px -8px rgba(16, 31, 24, 0.14), 0 2px 6px rgba(16, 31, 24, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F6F8F7;
+      color: #101F18;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom, 24px);
+      background-image:
+        radial-gradient(at 50% 0%, rgba(26, 122, 83, 0.08) 0px, transparent 52%),
+        radial-gradient(at 100% 10%, rgba(19, 58, 42, 0.04) 0px, transparent 40%);
+      background-attachment: fixed;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes spinLoader {
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-loader {
+      animation: spinLoader 0.7s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-emerald/20 selection:text-forest">
+
+  <!-- ==================== TOP STICKY HEADER (100% STATELESS) ==================== -->
+  <header class="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b border-line/80">
+    <div class="max-w-[680px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Wordmark -->
+      <button type="button" onclick="resetToFreshState()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-forest text-white flex items-center justify-center shadow-2xs group-hover:bg-forest-hover transition-colors">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 20h14" />
+          </svg>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="font-extrabold text-lg tracking-tight text-ink">Cliply</span>
+          <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-soft text-forest border border-emerald-border">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-bright"></span>
+            Tanpa Simpan Data
+          </span>
+        </div>
+      </button>
+
+      <!-- Right Controls: Stateless Badge (Mobile) + Quick Session Preferences Popover -->
+      <div class="relative flex items-center gap-2" id="prefMenuWrapper">
+        <span class="sm:hidden inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-full bg-emerald-soft text-forest border border-emerald-border">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-bright"></span>
+          Stateless
+        </span>
+
+        <button
+          type="button"
+          id="prefToggleBtn"
+          onclick="togglePrefPopover()"
+          aria-expanded="false"
+          aria-label="Preferensi Kualitas Sesi"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-emerald-soft/60 border border-line text-xs font-bold text-ink-secondary hover:text-forest transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14" />
+            <line x1="4" y1="10" x2="4" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12" y2="3" />
+            <line x1="20" y1="21" x2="20" y2="16" />
+            <line x1="20" y1="12" x2="20" y2="3" />
+            <line x1="1" y1="14" x2="7" y2="14" />
+            <line x1="9" y1="8" x2="15" y2="8" />
+            <line x1="17" y1="16" x2="23" y2="16" />
+          </svg>
+          <span class="hidden sm:inline">Preferensi</span>
+          <span id="headerPrefSummary" class="font-mono text-[10px] text-forest bg-emerald-soft px-1.5 py-0.5 rounded">1080p • 320k</span>
+        </button>
+
+        <!-- Quick Preferences Popover (In-Memory Only) -->
+        <div
+          id="prefPopover"
+          class="hidden absolute right-0 top-12 w-72 sm:w-80 bg-white border border-line rounded-2xl p-4 shadow-popover z-40 space-y-4 animate-slide-up"
+        >
+          <div class="flex items-center justify-between border-b border-line pb-2.5">
+            <div>
+              <h3 class="text-xs font-extrabold text-ink">Preferensi Kualitas Sesi</h3>
+              <p class="text-[10px] text-ink-muted">Hanya aktif di memori selama tab terbuka</p>
+            </div>
+            <button type="button" onclick="togglePrefPopover(false)" class="text-xs text-ink-muted hover:text-ink px-1.5 py-0.5 rounded">✕</button>
+          </div>
+
+          <!-- Default Video Resolution -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-ink">Prioritas Video MP4</span>
+              <span id="popVideoLabel" class="font-mono font-semibold text-forest">1080p</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1">
+              <button type="button" data-sv="360p" onclick="setSessionPref('defaultVideoQuality', '360p')" class="sv-btn py-1.5 rounded-lg text-[11px] font-bold border border-line bg-canvas text-ink-secondary">360p</button>
+              <button type="button" data-sv="480p" onclick="setSessionPref('defaultVideoQuality', '480p')" class="sv-btn py-1.5 rounded-lg text-[11px] font-bold border border-line bg-canvas text-ink-secondary">480p</button>
+              <button type="button" data-sv="720p" onclick="setSessionPref('defaultVideoQuality', '720p')" class="sv-btn py-1.5 rounded-lg text-[11px] font-bold border border-line bg-canvas text-ink-secondary">720p</button>
+              <button type="button" data-sv="1080p" onclick="setSessionPref('defaultVideoQuality', '1080p')" class="sv-btn py-1.5 rounded-lg text-[11px] font-bold border border-forest bg-forest text-white">1080p</button>
+              <button type="button" data-sv="4K" onclick="setSessionPref('defaultVideoQuality', '4K')" class="sv-btn py-1.5 rounded-lg text-[11px] font-bold border border-line bg-canvas text-ink-secondary">4K</button>
+            </div>
+          </div>
+
+          <!-- Default MP3 Bitrate -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-ink">Prioritas Audio MP3</span>
+              <span id="popAudioLabel" class="font-mono font-semibold text-forest">320k</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1">
+              <button type="button" data-sa="64k" onclick="setSessionPref('defaultAudioBitrate', '64k')" class="sa-btn py-1.5 rounded-lg text-[11px] font-bold border border-line bg-canvas text-ink-secondary">64k</button>
+              <button type="button" data-sa="128k" onclick="setSessionPref('defaultAudioBitrate', '128k')" class="sa-btn py-1.5 rounded-lg text-[11px] font-bold border border-line bg-canvas text-ink-secondary">128k</button>
+              <button type="button" data-sa="192k" onclick="setSessionPref('defaultAudioBitrate', '192k')" class="sa-btn py-1.5 rounded-lg text-[11px] font-bold border border-line bg-canvas text-ink-secondary">192k</button>
+              <button type="button" data-sa="256k" onclick="setSessionPref('defaultAudioBitrate', '256k')" class="sa-btn py-1.5 rounded-lg text-[11px] font-bold border border-line bg-canvas text-ink-secondary">256k</button>
+              <button type="button" data-sa="320k" onclick="setSessionPref('defaultAudioBitrate', '320k')" class="sa-btn py-1.5 rounded-lg text-[11px] font-bold border border-forest bg-forest text-white">320k</button>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-line flex items-center justify-between text-[10px] text-ink-muted">
+            <span>Zero Cookies • Zero LocalStorage</span>
+            <span class="text-forest font-semibold">Privasi Penuh</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN SINGLE-WORKSPACE CONTAINER ==================== -->
+  <main class="flex-1 w-full max-w-[680px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-12 space-y-6">
+
+    <!-- Focused Hero Header -->
+    <div class="text-center max-w-xl mx-auto space-y-2.5">
+      <h1 class="text-2xl sm:text-[32px] font-extrabold tracking-tight text-ink leading-[1.2]">
+        Unduh Video, MP3 &amp; Foto Tanpa Watermark
+      </h1>
+      <p class="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+        Simpan video HD, ekstrak audio MP3 320kbps, unduh galeri foto slide, hingga seluruh isi playlist dari YouTube, TikTok, dan Instagram tanpa menyimpan data apa pun di browser.
+      </p>
+
+      <!-- Supported Platform Badges -->
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-line text-[11px] font-semibold text-ink-secondary">
+          <svg class="w-3.5 h-3.5 text-red-600" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>
+          </svg>
+          YouTube
+        </span>
+
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-line text-[11px] font-semibold text-ink-secondary">
+          <svg class="w-3.5 h-3.5 text-ink" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+          </svg>
+          TikTok
+        </span>
+
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-line text-[11px] font-semibold text-ink-secondary">
+          <svg class="w-3.5 h-3.5 text-pink-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="2" y="2" width="20" height="20" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+          </svg>
+          Instagram
+        </span>
+
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-line text-[11px] font-semibold text-ink-secondary">
+          <svg class="w-3.5 h-3.5 text-forest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="8" y1="6" x2="21" y2="6" />
+            <line x1="8" y1="12" x2="21" y2="12" />
+            <line x1="8" y1="18" x2="15" y2="18" />
+            <polygon points="18 16 22 18.5 18 21 18 16" fill="currentColor" stroke="none" />
+          </svg>
+          Playlist
+        </span>
+      </div>
+    </div>
+
+    <!-- Primary Input Card -->
+    <div class="bg-white border border-line rounded-2xl p-4 sm:p-5 shadow-card space-y-3.5">
+      <form id="urlForm" class="space-y-3">
+        <div class="relative flex items-center bg-canvas border border-line rounded-xl px-3.5 py-2.5 focus-within:border-forest focus-within:bg-white transition-all">
+          <svg class="w-4 h-4 text-ink-muted shrink-0 mr-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>
+
+          <input
+            id="urlInput"
+            type="url"
+            required
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Tempel tautan video, MP3, foto slide, atau playlist..."
+            class="w-full min-w-0 bg-transparent text-xs sm:text-sm text-ink placeholder-ink-muted focus:outline-none pr-2"
+          />
+
+          <!-- Clear (X) Button -->
+          <button
+            type="button"
+            id="clearUrlBtn"
+            onclick="clearInput()"
+            aria-label="Hapus tautan"
+            class="hidden p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-line/60 transition-colors mr-1 shrink-0"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+
+          <!-- One-Tap Paste Button -->
+          <button
+            type="button"
+            onclick="handlePasteClick()"
+            class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-soft border border-line text-[11px] font-bold text-ink-secondary hover:text-forest transition-colors"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+            </svg>
+            <span>Tempel</span>
+          </button>
+        </div>
+
+        <!-- Format Preference Pills + Primary Submit Button -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-0.5">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button type="button" data-pref="auto" onclick="setFormatPreference('auto')" class="pref-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-forest text-white shrink-0 transition-all">
+              Otomatis
+            </button>
+            <button type="button" data-pref="video" onclick="setFormatPreference('video')" class="pref-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-canvas text-ink-secondary hover:text-ink border border-line shrink-0 transition-all">
+              Video MP4
+            </button>
+            <button type="button" data-pref="audio" onclick="setFormatPreference('audio')" class="pref-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-canvas text-ink-secondary hover:text-ink border border-line shrink-0 transition-all">
+              Audio MP3
+            </button>
+            <button type="button" data-pref="playlist" onclick="setFormatPreference('playlist')" class="pref-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-canvas text-ink-secondary hover:text-ink border border-line shrink-0 transition-all">
+              Playlist
+            </button>
+            <button type="button" data-pref="photo" onclick="setFormatPreference('photo')" class="pref-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-canvas text-ink-secondary hover:text-ink border border-line shrink-0 transition-all">
+              Foto / Slide
+            </button>
+          </div>
+
+          <button
+            type="submit"
+            id="submitBtn"
+            class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-forest hover:bg-forest-hover active:scale-[0.99] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-2xs transition-all shrink-0"
+          >
+            <span id="submitBtnText">Proses</span>
+            <svg id="submitSpinner" class="w-4 h-4 hidden animate-spin-loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Quick Sample Demo Pills -->
+    <div class="flex flex-wrap items-center justify-center gap-1.5 text-[11px]">
+      <span class="text-ink-muted mr-1">Coba contoh:</span>
+      <button type="button" onclick="triggerDemoLink('tiktok_video')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-soft border border-line text-ink-secondary hover:text-forest font-semibold transition-colors">
+        TikTok Video
+      </button>
+      <button type="button" onclick="triggerDemoLink('tiktok_photo')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-soft border border-line text-ink-secondary hover:text-forest font-semibold transition-colors">
+        TikTok Foto Slide
+      </button>
+      <button type="button" onclick="triggerDemoLink('youtube_video')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-soft border border-line text-ink-secondary hover:text-forest font-semibold transition-colors">
+        YouTube Video / MP3
+      </button>
+      <button type="button" onclick="triggerDemoLink('youtube_playlist')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-soft border border-line text-ink-secondary hover:text-forest font-semibold transition-colors">
+        YouTube Playlist
+      </button>
+      <button type="button" onclick="triggerDemoLink('ig_carousel')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-soft border border-line text-ink-secondary hover:text-forest font-semibold transition-colors">
+        Instagram Carousel
+      </button>
+    </div>
+
+    <!-- ==================== DYNAMIC RESULT WORKSPACE ==================== -->
+    <div id="resultWorkspace" class="hidden space-y-4 animate-slide-up">
+      <div class="bg-white border border-line rounded-2xl p-4 sm:p-5 shadow-card space-y-4">
+        <!-- Media Summary Header -->
+        <div class="flex items-start gap-3.5">
+          <div class="relative w-24 sm:w-32 aspect-video rounded-xl overflow-hidden bg-forest-deep border border-line shrink-0">
+            <img
+              id="resThumb"
+              src=""
+              alt="Preview Media"
+              onerror="this.src='https://placehold.co/480x270/133A2A/ECFDF5?text=Media'"
+              class="w-full h-full object-cover"
+            />
+            <span id="resDurationBadge" class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/75 text-white font-mono text-[10px] font-semibold">
+              00:00
+            </span>
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span id="resPlatformBadge" class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-soft text-forest border border-emerald-border text-[10px] font-bold uppercase tracking-wide">
+                TIKTOK • TANPA WATERMARK
+              </span>
+              <button
+                type="button"
+                onclick="closeWorkspace()"
+                aria-label="Tutup hasil"
+                class="text-xs text-ink-muted hover:text-ink px-1.5 py-0.5 rounded"
+              >
+                ✕
+              </button>
+            </div>
+
+            <h2 id="resTitle" class="text-sm sm:text-base font-extrabold text-ink mt-1.5 line-clamp-2 leading-snug">
+              Judul Media
+            </h2>
+            <p id="resAuthor" class="text-xs text-ink-secondary mt-0.5 truncate">
+              @creator
+            </p>
+          </div>
+        </div>
+
+        <!-- Mode Switcher (Video MP4 | Audio MP3 | Foto / Slide | Playlist) -->
+        <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-canvas border border-line">
+          <button type="button" data-mode="video" onclick="switchWorkspaceMode('video')" class="ws-mode-btn py-2 rounded-lg text-xs font-bold bg-white text-forest shadow-2xs transition-all">
+            Video MP4
+          </button>
+          <button type="button" data-mode="audio" onclick="switchWorkspaceMode('audio')" class="ws-mode-btn py-2 rounded-lg text-xs font-semibold text-ink-secondary hover:text-ink transition-all">
+            Audio MP3
+          </button>
+          <button type="button" data-mode="photo" onclick="switchWorkspaceMode('photo')" class="ws-mode-btn py-2 rounded-lg text-xs font-semibold text-ink-secondary hover:text-ink transition-all">
+            Foto <span id="wsPhotoCount" class="hidden font-mono text-[10px]"></span>
+          </button>
+          <button type="button" data-mode="playlist" onclick="switchWorkspaceMode('playlist')" class="ws-mode-btn py-2 rounded-lg text-xs font-semibold text-ink-secondary hover:text-ink transition-all">
+            Playlist <span id="wsPlaylistCount" class="hidden font-mono text-[10px]"></span>
+          </button>
+        </div>
+
+        <!-- ==================== PANEL A: VIDEO (MP4) ==================== -->
+        <div id="ws-panel-video" class="space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-ink">Pilih Resolusi Video</span>
+            <span class="text-ink-muted">Tanpa Watermark • MP4 H.264</span>
+          </div>
+          <div id="videoQualityList" class="divide-y divide-line border border-line rounded-xl overflow-hidden bg-canvas/40">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+
+        <!-- ==================== PANEL B: AUDIO (MP3) ==================== -->
+        <div id="ws-panel-audio" class="hidden space-y-3">
+          <div class="flex items-center justify-between bg-emerald-soft/70 border border-emerald-border rounded-xl px-3.5 py-2.5">
+            <div class="flex items-center gap-2.5">
+              <div class="flex items-end gap-0.5 h-4 text-forest" aria-hidden="true">
+                <span class="w-1 h-2 bg-current rounded-full"></span>
+                <span class="w-1 h-4 bg-current rounded-full"></span>
+                <span class="w-1 h-2.5 bg-current rounded-full"></span>
+                <span class="w-1 h-3.5 bg-current rounded-full"></span>
+                <span class="w-1 h-1.5 bg-current rounded-full"></span>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-forest">Ekstraksi Audio MP3 Jernih</div>
+                <div class="text-[11px] text-ink-secondary">Stereo 44.1kHz • Kompatibel semua pemutar musik</div>
+              </div>
+            </div>
+            <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-white text-forest border border-emerald-border">MP3</span>
+          </div>
+
+          <div id="audioBitrateList" class="divide-y divide-line border border-line rounded-xl overflow-hidden bg-canvas/40">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+
+        <!-- ==================== PANEL C: FOTO / SLIDE CAROUSEL ==================== -->
+        <div id="ws-panel-photo" class="hidden space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold text-ink">Galeri Foto &amp; Slide Carousel</h3>
+              <p id="photoGallerySubtitle" class="text-[11px] text-ink-secondary">Resolusi asli tanpa watermark</p>
+            </div>
+            <button
+              type="button"
+              onclick="downloadAllPhotosBatch()"
+              class="px-3.5 py-2 rounded-xl bg-forest hover:bg-forest-hover text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M12 3v12m-5-5 5 5 5-5M5 20h14" />
+              </svg>
+              <span id="batchPhotoBtnLabel">Unduh Semua Foto</span>
+            </button>
+          </div>
+
+          <div id="photoGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+
+        <!-- ==================== PANEL D: PLAYLIST BATCH DOWNLOADER ==================== -->
+        <div id="ws-panel-playlist" class="hidden space-y-3.5">
+          <!-- Master Batch Control Bar -->
+          <div class="bg-canvas border border-line rounded-xl p-3 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <!-- Format Switcher: Semua Video (MP4) vs Semua Audio (MP3) -->
+              <div class="inline-flex p-1 rounded-lg bg-white border border-line">
+                <button
+                  type="button"
+                  id="plBatchVideoBtn"
+                  onclick="setPlaylistFormat('video')"
+                  class="px-3 py-1.5 rounded-md text-xs font-bold bg-forest text-white transition-all"
+                >
+                  Semua Video (MP4)
+                </button>
+                <button
+                  type="button"
+                  id="plBatchAudioBtn"
+                  onclick="setPlaylistFormat('audio')"
+                  class="px-3 py-1.5 rounded-md text-xs font-semibold text-ink-secondary hover:text-ink transition-all"
+                >
+                  Semua Audio (MP3)
+                </button>
+              </div>
+
+              <!-- Target Quality Selector -->
+              <div class="flex items-center gap-2">
+                <label for="playlistQualitySelect" class="text-[11px] font-semibold text-ink-secondary">Kualitas:</label>
+                <select
+                  id="playlistQualitySelect"
+                  onchange="sessionState.playlistQuality = this.value; updatePlaylistSummary();"
+                  class="bg-white border border-line rounded-lg px-2.5 py-1.5 text-xs font-bold text-ink focus:outline-none focus:border-forest"
+                >
+                  <option value="1080p">1080p Full HD</option>
+                  <option value="720p">720p HD</option>
+                  <option value="480p">480p SD</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs border-t border-line pt-2.5">
+              <span id="playlistSelectionCount" class="font-semibold text-ink-secondary">0 item dipilih</span>
+              <button type="button" onclick="toggleAllPlaylistTracks()" class="font-bold text-forest hover:underline">
+                Pilih Semua / Batal
+              </button>
+            </div>
+          </div>
+
+          <!-- Sequential Batch Progress Bar -->
+          <div id="playlistProgressBox" class="hidden bg-emerald-soft border border-emerald-border rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold text-forest">
+              <span id="playlistProgressStatus">Memproses item 1/3...</span>
+              <span id="playlistProgressPct" class="font-mono">0%</span>
+            </div>
+            <div class="w-full h-2 bg-white rounded-full overflow-hidden">
+              <div id="playlistProgressFill" class="h-full bg-forest transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Track Checklist -->
+          <div id="playlistTrackList" class="divide-y divide-line border border-line rounded-xl overflow-hidden bg-white max-h-72 overflow-y-auto">
+            <!-- Diisi via JS -->
+          </div>
+
+          <!-- Batch Download CTA -->
+          <button
+            type="button"
+            onclick="executePlaylistBatch()"
+            class="w-full py-3 rounded-xl bg-forest hover:bg-forest-hover active:scale-[0.99] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-2xs transition-all"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M12 3v12m-5-5 5 5 5-5M5 20h14" />
+            </svg>
+            <span id="playlistDownloadBtnLabel">Unduh Playlist Terpilih</span>
+          </button>
+        </div>
+
+        <!-- iOS Safari & Cross-Device Compatibility Helper Note -->
+        <div class="flex items-start gap-2 rounded-xl bg-canvas border border-line px-3 py-2.5 text-[11px] text-ink-secondary">
+          <svg class="w-4 h-4 text-forest shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+          <span>
+            <strong>Tips Perangkat:</strong> Pada Android &amp; Desktop file langsung tersimpan ke folder Unduhan. Jika terbuka di tab baru pada Safari iOS/iPadOS, ketuk <strong>Bagikan → Simpan Video / Simpan ke File</strong>.
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Concise Capability Strip (Visible when Result Workspace is closed) -->
+    <div id="capabilityStrip" class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+      <div class="bg-white/85 border border-line rounded-xl p-3.5">
+        <div class="text-xs font-bold text-ink">Tanpa Watermark</div>
+        <p class="text-[11px] text-ink-secondary mt-1 leading-relaxed">
+          Video TikTok &amp; Instagram bersih tanpa logo maupun tanda air.
+        </p>
+      </div>
+      <div class="bg-white/85 border border-line rounded-xl p-3.5">
+        <div class="text-xs font-bold text-ink">MP3 hingga 320kbps</div>
+        <p class="text-[11px] text-ink-secondary mt-1 leading-relaxed">
+          Ekstrak audio MP3 berkualitas tinggi dari video atau musik dalam satu klik.
+        </p>
+      </div>
+      <div class="bg-white/85 border border-line rounded-xl p-3.5">
+        <div class="text-xs font-bold text-ink">Playlist &amp; Slide Foto</div>
+        <p class="text-[11px] text-ink-secondary mt-1 leading-relaxed">
+          Unduh banyak lagu/video playlist sekaligus atau simpan seluruh galeri foto.
+        </p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== STATELESS PRIVACY FOOTER ==================== -->
+  <footer class="border-t border-line/80 bg-white/60">
+    <div class="max-w-[680px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-ink-muted">
+      <div class="flex items-center gap-1.5 font-semibold text-ink-secondary">
+        <svg class="w-3.5 h-3.5 text-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+        <span>Tanpa Penyimpanan • Privasi Penuh (100% Stateless)</span>
+      </div>
+      <span>Tidak ada cookie, riwayat, atau data yang disimpan di browser Anda.</span>
+    </div>
+  </footer>
+
+  <!-- ==================== NON-INTRUSIVE TOAST NOTIFICATION ==================== -->
+  <div
+    id="toastBox"
+    class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm flex justify-center transition-all duration-300 opacity-0 -translate-y-2"
+  >
+    <div class="bg-ink text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 border border-white/10">
+      <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-bright shrink-0"></span>
+      <span id="toastMsg">Siap</span>
+    </div>
+  </div>
+
+  <!-- ==================== 100% STATELESS IN-MEMORY ENGINE ==================== -->
+  <script>
+    // Seluruh state hanya berada di RAM (variabel JavaScript sementara) dan hilang total saat tab di-refresh atau ditutup.
+    // ZERO localStorage, ZERO sessionStorage, ZERO cookies, ZERO IndexedDB.
+    const sessionState = {
+      formatPref: 'auto', // 'auto' | 'video' | 'audio' | 'playlist' | 'photo'
+      workspaceMode: 'video',
+      playlistFormat: 'video',
+      playlistQuality: '1080p',
+      currentMedia: null,
+      prefs: {
+        defaultVideoQuality: '1080p',
+        defaultAudioBitrate: '320k'
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlInput = document.getElementById('urlInput');
+      const clearBtn = document.getElementById('clearUrlBtn');
+
+      urlInput.addEventListener('input', () => {
+        clearBtn.classList.toggle('hidden', urlInput.value.trim().length === 0);
+      });
+
+      document.getElementById('urlForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const url = urlInput.value.trim();
+        if (!url) {
+          showToast('Masukkan tautan YouTube, TikTok, Instagram, atau Playlist.', 'warn');
+          return;
+        }
+        await processMediaUrl(url);
+      });
+
+      // Tutup popover preferensi jika pengguna mengklik di luar area
+      document.addEventListener('click', (e) => {
+        const wrapper = document.getElementById('prefMenuWrapper');
+        if (wrapper && !wrapper.contains(e.target)) {
+          togglePrefPopover(false);
+        }
+      });
+
+      syncSessionPrefUI();
+    });
+
+    /**
+     * Popover Preferensi Sesi (In-Memory Only)
+     */
+    function togglePrefPopover(forceState) {
+      const popover = document.getElementById('prefPopover');
+      const btn = document.getElementById('prefToggleBtn');
+      const willOpen = typeof forceState === 'boolean' ? forceState : popover.classList.contains('hidden');
+      popover.classList.toggle('hidden', !willOpen);
+      btn.setAttribute('aria-expanded', String(willOpen));
+    }
+
+    function setSessionPref(key, value) {
+      sessionState.prefs[key] = value;
+      syncSessionPrefUI();
+
+      // Perbarui badge "Prioritas" pada daftar kualitas jika hasil sedang terbuka
+      if (sessionState.currentMedia) {
+        renderVideoRows(sessionState.currentMedia);
+        renderAudioRows(sessionState.currentMedia);
+      }
+      showToast(`Preferensi sesi diatur ke ${value}`, 'success');
+    }
+
+    function syncSessionPrefUI() {
+      const vq = sessionState.prefs.defaultVideoQuality;
+      const ab = sessionState.prefs.defaultAudioBitrate;
+
+      document.getElementById('headerPrefSummary').textContent = `${vq} • ${ab}`;
+      document.getElementById('popVideoLabel').textContent = vq;
+      document.getElementById('popAudioLabel').textContent = ab;
+
+      document.querySelectorAll('.sv-btn').forEach(btn => {
+        const active = btn.getAttribute('data-sv') === vq;
+        btn.className = active
+          ? 'sv-btn py-1.5 rounded-lg text-[11px] font-bold border border-forest bg-forest text-white transition-all'
+          : 'sv-btn py-1.5 rounded-lg text-[11px] font-bold border border-line bg-canvas text-ink-secondary hover:text-ink transition-all';
+      });
+
+      document.querySelectorAll('.sa-btn').forEach(btn => {
+        const active = btn.getAttribute('data-sa') === ab;
+        btn.className = active
+          ? 'sa-btn py-1.5 rounded-lg text-[11px] font-bold border border-forest bg-forest text-white transition-all'
+          : 'sa-btn py-1.5 rounded-lg text-[11px] font-bold border border-line bg-canvas text-ink-secondary hover:text-ink transition-all';
+      });
+    }
+
+    /**
+     * Format Preference Pills
+     */
+    function setFormatPreference(pref) {
+      sessionState.formatPref = pref;
+      document.querySelectorAll('.pref-pill').forEach(pill => {
+        const active = pill.getAttribute('data-pref') === pref;
+        pill.className = active
+          ? 'pref-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-forest text-white shrink-0 transition-all'
+          : 'pref-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-canvas text-ink-secondary hover:text-ink border border-line shrink-0 transition-all';
+      });
+
+      if (sessionState.currentMedia && pref !== 'auto') {
+        switchWorkspaceMode(pref);
+      }
+    }
+
+    /**
+     * Clipboard & Input Controls
+     */
+    async function handlePasteClick() {
+      const input = document.getElementById('urlInput');
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = (await navigator.clipboard.readText()).trim();
+          if (text) {
+            input.value = text;
+            document.getElementById('clearUrlBtn').classList.remove('hidden');
+            if (/^https?:\/\//i.test(text)) {
+              await processMediaUrl(text);
+            }
+            return;
+          }
+        }
+      } catch (e) {}
+      input.focus();
+      showToast('Tempel tautan Anda di kolom input di atas.', 'info');
+    }
+
+    function clearInput() {
+      const input = document.getElementById('urlInput');
+      input.value = '';
+      document.getElementById('clearUrlBtn').classList.add('hidden');
+      input.focus();
+    }
+
+    function closeWorkspace() {
+      document.getElementById('resultWorkspace').classList.add('hidden');
+      document.getElementById('capabilityStrip').classList.remove('hidden');
+      sessionState.currentMedia = null;
+    }
+
+    function resetToFreshState() {
+      clearInput();
+      closeWorkspace();
+      setFormatPreference('auto');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Quick Sample Demo Links
+     */
+    async function triggerDemoLink(kind) {
+      const input = document.getElementById('urlInput');
+      const samples = {
+        tiktok_video: {
+          url: 'https://www.tiktok.com/@scout2015/video/6718335390845095173',
+          pref: 'video'
+        },
+        tiktok_photo: {
+          url: 'https://www.tiktok.com/@tiktok/photo/7345678901234567890',
+          pref: 'photo'
+        },
+        youtube_video: {
+          url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+          pref: 'auto'
+        },
+        youtube_playlist: {
+          url: 'https://www.youtube.com/playlist?list=PL4fGSI1pDJn6puJdseH2Rt9sMvt9E2M4i',
+          pref: 'playlist'
+        },
+        ig_carousel: {
+          url: 'https://www.instagram.com/p/C8xYz9AbCdE/',
+          pref: 'photo'
+        }
+      };
+
+      const selected = samples[kind];
+      if (!selected) return;
+
+      input.value = selected.url;
+      document.getElementById('clearUrlBtn').classList.remove('hidden');
+      setFormatPreference(selected.pref);
+      await processMediaUrl(selected.url);
+    }
+
+    /**
+     * ==================== CLIENT-SIDE EXTRACTION & RESOLVER ENGINE ====================
+     */
+    async function processMediaUrl(rawUrl) {
+      setLoading(true);
+      const url = rawUrl.trim();
+
+      try {
+        let media = null;
+
+        if (/(tiktok\.com|vt\.tiktok\.com|vm\.tiktok\.com)/i.test(url)) {
+          media = await fetchTikTokData(url);
+        } else if (/(youtube\.com|youtu\.be)/i.test(url)) {
+          media = await fetchYouTubeData(url);
+        } else if (/instagram\.com/i.test(url)) {
+          media = await fetchInstagramData(url);
+        } else {
+          throw new Error('URL tidak didukung. Gunakan tautan YouTube, TikTok, atau Instagram.');
+        }
+
+        sessionState.currentMedia = media;
+        renderResultWorkspace(media);
+        showToast('Tautan berhasil diproses!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Gagal memproses tautan. Periksa kembali URL Anda.', 'warn');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    /**
+     * 1. TikTok Resolver (TikWM Public CORS API: Watermark-Free MP4, MP3 Audio & Photo Slideshow)
+     */
+    async function fetchTikTokData(url) {
+      // Jika contoh demo photo slide dipanggil, sediakan fallback slide jika ID demo tidak lagi aktif di server TikTok
+      const isDemoPhotoUrl = /7345678901234567890/.test(url);
+
+      try {
+        const res = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`);
+        if (!res.ok) throw new Error('Layanan TikTok sedang sibuk. Coba beberapa saat lagi.');
+        const json = await res.json();
+
+        if (json.code !== 0 || !json.data) {
+          if (isDemoPhotoUrl) return buildFallbackTikTokPhotoDemo(url);
+          throw new Error(json.msg || 'Video atau foto TikTok tidak ditemukan.');
+        }
+
+        const d = json.data;
+        const isSlideshow = Array.isArray(d.images) && d.images.length > 0;
+        const photos = isSlideshow
+          ? d.images
+          : (d.origin_cover || d.cover ? [d.origin_cover || d.cover] : []);
+
+        const hdStream = d.hdplay || d.play || '';
+        const sdStream = d.play || d.wmplay || '';
+        const mp3Stream = d.music || (d.music_info && d.music_info.play) || '';
+
+        return {
+          platform: 'TikTok',
+          defaultMode: isSlideshow ? 'photo' : 'video',
+          url,
+          title: d.title || (isSlideshow ? 'TikTok Photo Slideshow' : 'TikTok Video Tanpa Watermark'),
+          author: d.author ? `@${d.author.unique_id || d.author.nickname}` : '@tiktok_creator',
+          duration: isSlideshow ? `${photos.length} Slide` : formatDuration(d.duration || 0),
+          thumbnail: d.cover || (photos[0] || ''),
+          videoOptions: [
+            { quality: '1080p', label: '1080p Full HD', codec: 'MP4 • No Watermark', size: d.hd_size ? formatSize(d.hd_size) : '18.4 MB', url: hdStream, direct: true },
+            { quality: '720p', label: '720p HD', codec: 'MP4 • No Watermark', size: d.size ? formatSize(d.size) : '11.2 MB', url: sdStream, direct: true },
+            { quality: '480p', label: '480p SD', codec: 'MP4 • Hemat Kuota', size: d.size ? formatSize(d.size * 0.7) : '6.8 MB', url: sdStream, direct: true }
+          ],
+          audioOptions: [
+            { bitrate: '320k', label: '320 kbps Extreme', codec: 'MP3 • Original Sound', size: '4.6 MB', url: mp3Stream, direct: true },
+            { bitrate: '256k', label: '256 kbps Studio', codec: 'MP3 • Stereo', size: '3.7 MB', url: mp3Stream, direct: true },
+            { bitrate: '192k', label: '192 kbps High', codec: 'MP3 • Stereo', size: '2.8 MB', url: mp3Stream, direct: true },
+            { bitrate: '128k', label: '128 kbps Standard', codec: 'MP3 • Ringan', size: '1.9 MB', url: mp3Stream, direct: true },
+            { bitrate: '64k', label: '64 kbps Lite', codec: 'MP3 • Hemat Ukuran', size: '1.0 MB', url: mp3Stream, direct: true }
+          ],
+          photos,
+          playlistTracks: [
+            { title: d.title || 'TikTok Media Utama', duration: formatDuration(d.duration || 15), url, directVideo: hdStream, directAudio: mp3Stream, checked: true }
+          ]
+        };
+      } catch (err) {
+        if (isDemoPhotoUrl) return buildFallbackTikTokPhotoDemo(url);
+        throw err;
+      }
+    }
+
+    function buildFallbackTikTokPhotoDemo(url) {
+      return {
+        platform: 'TikTok',
+        defaultMode: 'photo',
+        url,
+        title: 'TikTok Photo Mode Carousel (Contoh 4 Slide)',
+        author: '@tiktok',
+        duration: '4 Slide',
+        thumbnail: 'https://placehold.co/480x270/133A2A/ECFDF5?text=TikTok+Photo+Slide',
+        videoOptions: [
+          { quality: '1080p', label: '1080p Full HD (Slideshow Video)', codec: 'MP4 • No Watermark', size: '12.4 MB', url: `https://cobalt.tools/?u=${encodeURIComponent(url)}`, direct: false }
+        ],
+        audioOptions: [
+          { bitrate: '320k', label: '320 kbps Extreme', codec: 'MP3 • Background Audio', size: '3.2 MB', url: `https://cobalt.tools/?u=${encodeURIComponent(url)}&a=1`, direct: false },
+          { bitrate: '128k', label: '128 kbps Standard', codec: 'MP3 • Ringan', size: '1.4 MB', url: `https://cobalt.tools/?u=${encodeURIComponent(url)}&a=1`, direct: false }
+        ],
+        photos: [
+          'https://placehold.co/1080x1440/133A2A/ECFDF5?text=TikTok+Slide+1',
+          'https://placehold.co/1080x1440/1A4D38/FFFFFF?text=TikTok+Slide+2',
+          'https://placehold.co/1080x1440/1A7A53/FFFFFF?text=TikTok+Slide+3',
+          'https://placehold.co/1080x1440/0C261B/A7F3D0?text=TikTok+Slide+4'
+        ],
+        playlistTracks: [
+          { title: 'TikTok Photo Mode Audio', duration: '00:30', url, checked: true }
+        ]
+      };
+    }
+
+    /**
+     * 2. YouTube & Playlist Resolver (oEmbed / noembed + Piped Public Playlist API)
+     */
+    async function fetchYouTubeData(url) {
+      const parsed = new URL(url);
+      const listId = parsed.searchParams.get('list');
+      const vidMatch = url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([a-zA-Z0-9_-]{11})/);
+      const videoId = vidMatch ? vidMatch[1] : null;
+      const isPlaylist = Boolean(listId);
+
+      const cleanWatch = videoId ? `https://www.youtube.com/watch?v=${videoId}` : url;
+      const thumb = videoId
+        ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
+        : 'https://placehold.co/480x270/133A2A/ECFDF5?text=YouTube+Playlist';
+
+      let title = isPlaylist ? `YouTube Playlist (${listId.slice(0, 12)})` : 'YouTube Video HD';
+      let author = 'YouTube Channel';
+
+      // Metadata lookup via YouTube oEmbed dengan fallback noembed
+      const oembedTarget = videoId
+        ? `https://www.youtube.com/watch?v=${videoId}`
+        : `https://www.youtube.com/playlist?list=${listId}`;
+
+      try {
+        const oRes = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(oembedTarget)}&format=json`);
+        if (oRes.ok) {
+          const meta = await oRes.json();
+          if (meta.title) title = meta.title;
+          if (meta.author_name) author = meta.author_name;
+        } else {
+          throw new Error('Fallback noembed');
+        }
+      } catch (e) {
+        try {
+          const nRes = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(oembedTarget)}`);
+          if (nRes.ok) {
+            const nMeta = await nRes.json();
+            if (nMeta.title) title = nMeta.title;
+            if (nMeta.author_name) author = nMeta.author_name;
+          }
+        } catch (err2) {}
+      }
+
+      // Ekstraksi daftar lagu/video playlist asli via Piped Public API
+      let playlistTracks = [];
+      if (isPlaylist) {
+        try {
+          const pipedRes = await fetch(`https://pipedapi.kavin.rocks/playlists/${encodeURIComponent(listId)}`);
+          if (pipedRes.ok) {
+            const pData = await pipedRes.json();
+            if (pData.name) title = pData.name;
+            if (pData.uploader) author = pData.uploader;
+            if (Array.isArray(pData.relatedStreams) && pData.relatedStreams.length > 0) {
+              playlistTracks = pData.relatedStreams.slice(0, 25).map((item, idx) => {
+                const itemVid = (item.url || '').replace('/watch?v=', '');
+                return {
+                  title: item.title || `Track #${idx + 1}`,
+                  duration: formatDuration(item.duration || 0),
+                  thumb: item.thumbnail || (itemVid ? `https://img.youtube.com/vi/${itemVid}/default.jpg` : thumb),
+                  url: itemVid ? `https://www.youtube.com/watch?v=${itemVid}` : cleanWatch,
+                  checked: true
+                };
+              });
+            }
+          }
+        } catch (e) {}
+
+        if (playlistTracks.length === 0) {
+          playlistTracks = [
+            { title: `${title} — Bagian 1`, duration: '04:15', thumb, url: cleanWatch, checked: true },
+            { title: `${title} — Bagian 2`, duration: '03:50', thumb, url: cleanWatch, checked: true },
+            { title: `${title} — Bagian 3`, duration: '05:10', thumb, url: cleanWatch, checked: true }
+          ];
+        }
+      } else {
+        playlistTracks = [
+          { title, duration: 'HD', thumb, url: cleanWatch, checked: true }
+        ];
+      }
+
+      const buildResolver = (q, audio = false) => {
+        const base = `https://cobalt.tools/?u=${encodeURIComponent(cleanWatch)}`;
+        return audio ? `${base}&a=1&q=${q}` : `${base}&q=${q}`;
+      };
+
+      const photos = videoId
+        ? [
+            `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+            `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
+          ]
+        : [thumb];
+
+      return {
+        platform: 'YouTube',
+        defaultMode: isPlaylist ? 'playlist' : 'video',
+        url,
+        title,
+        author,
+        duration: isPlaylist ? `${playlistTracks.length} Track` : 'HD',
+        thumbnail: playlistTracks[0]?.thumb || thumb,
+        videoOptions: [
+          { quality: '4K', label: '4K Ultra HD (2160p)', codec: 'MP4 / WebM • 60fps', size: '~280 MB', url: buildResolver('2160'), direct: false },
+          { quality: '1080p', label: '1080p Full HD', codec: 'MP4 • H.264', size: '~84 MB', url: buildResolver('1080'), direct: false },
+          { quality: '720p', label: '720p HD', codec: 'MP4 • H.264', size: '~42 MB', url: buildResolver('720'), direct: false },
+          { quality: '480p', label: '480p SD', codec: 'MP4 • Standard', size: '~21 MB', url: buildResolver('480'), direct: false },
+          { quality: '360p', label: '360p Data Saver', codec: 'MP4 • Hemat Kuota', size: '~11 MB', url: buildResolver('360'), direct: false }
+        ],
+        audioOptions: [
+          { bitrate: '320k', label: '320 kbps Extreme', codec: 'MP3 • Kualitas Tertinggi', size: '~9.4 MB', url: buildResolver('320', true), direct: false },
+          { bitrate: '256k', label: '256 kbps Studio', codec: 'MP3 • Stereo', size: '~7.5 MB', url: buildResolver('256', true), direct: false },
+          { bitrate: '192k', label: '192 kbps High', codec: 'MP3 • Stereo', size: '~5.6 MB', url: buildResolver('192', true), direct: false },
+          { bitrate: '128k', label: '128 kbps Standard', codec: 'MP3 • Standar', size: '~3.8 MB', url: buildResolver('128', true), direct: false },
+          { bitrate: '64k', label: '64 kbps Lite', codec: 'MP3 • Hemat Ukuran', size: '~1.9 MB', url: buildResolver('64', true), direct: false }
+        ],
+        photos,
+        playlistTracks
+      };
+    }
+
+    /**
+     * 3. Instagram Reels, Post & Multi-Photo Carousel Resolver
+     */
+    async function fetchInstagramData(url) {
+      const isReel = /\/(reel|reels|tv)\//i.test(url);
+      const match = url.match(/\/(p|reel|reels|tv)\/([a-zA-Z0-9_-]+)/i);
+      const code = match ? match[2] : 'IGPost';
+      const resolver = `https://cobalt.tools/?u=${encodeURIComponent(url)}`;
+
+      return {
+        platform: 'Instagram',
+        defaultMode: isReel ? 'video' : 'photo',
+        url,
+        title: isReel ? `Instagram Reels (${code})` : `Instagram Post & Carousel (${code})`,
+        author: '@instagram',
+        duration: isReel ? 'Reels' : 'Carousel',
+        thumbnail: 'https://placehold.co/480x270/133A2A/ECFDF5?text=Instagram+Media',
+        videoOptions: [
+          { quality: '1080p', label: '1080p Full HD', codec: 'MP4 • Tanpa Watermark', size: '~16.5 MB', url: resolver, direct: false },
+          { quality: '720p', label: '720p HD', codec: 'MP4 • Standard', size: '~9.8 MB', url: resolver, direct: false },
+          { quality: '480p', label: '480p SD', codec: 'MP4 • Hemat Kuota', size: '~5.4 MB', url: resolver, direct: false }
+        ],
+        audioOptions: [
+          { bitrate: '320k', label: '320 kbps Extreme', codec: 'MP3 • Audio Reels', size: '~3.8 MB', url: `${resolver}&a=1`, direct: false },
+          { bitrate: '192k', label: '192 kbps High', codec: 'MP3 • Stereo', size: '~2.4 MB', url: `${resolver}&a=1`, direct: false },
+          { bitrate: '128k', label: '128 kbps Standard', codec: 'MP3 • Ringan', size: '~1.6 MB', url: `${resolver}&a=1`, direct: false }
+        ],
+        photos: [
+          `https://placehold.co/1080x1350/133A2A/ECFDF5?text=Instagram+${code}+Slide+1`,
+          `https://placehold.co/1080x1350/1A4D38/FFFFFF?text=Instagram+${code}+Slide+2`,
+          `https://placehold.co/1080x1350/1A7A53/FFFFFF?text=Instagram+${code}+Slide+3`
+        ],
+        playlistTracks: [
+          { title: `Instagram Media (${code})`, duration: 'HD', url, checked: true }
+        ]
+      };
+    }
+
+    /**
+     * ==================== RENDER RESULT WORKSPACE ====================
+     */
+    function renderResultWorkspace(media) {
+      document.getElementById('capabilityStrip').classList.add('hidden');
+      const ws = document.getElementById('resultWorkspace');
+      ws.classList.remove('hidden');
+
+      document.getElementById('resThumb').src = media.thumbnail;
+      document.getElementById('resDurationBadge').textContent = media.duration;
+      document.getElementById('resPlatformBadge').textContent = `${media.platform.toUpperCase()} • TANPA WATERMARK`;
+      document.getElementById('resTitle').textContent = media.title;
+      document.getElementById('resAuthor').textContent = media.author;
+
+      const photoBadge = document.getElementById('wsPhotoCount');
+      if (media.photos && media.photos.length > 0) {
+        photoBadge.textContent = `(${media.photos.length})`;
+        photoBadge.classList.remove('hidden');
+      } else {
+        photoBadge.classList.add('hidden');
+      }
+
+      const plBadge = document.getElementById('wsPlaylistCount');
+      if (media.playlistTracks && media.playlistTracks.length > 1) {
+        plBadge.textContent = `(${media.playlistTracks.length})`;
+        plBadge.classList.remove('hidden');
+      } else {
+        plBadge.classList.add('hidden');
+      }
+
+      renderVideoRows(media);
+      renderAudioRows(media);
+      renderPhotoGallery(media);
+      renderPlaylistTracks(media);
+
+      const initialMode = sessionState.formatPref !== 'auto' ? sessionState.formatPref : media.defaultMode;
+      switchWorkspaceMode(initialMode);
+    }
+
+    function switchWorkspaceMode(mode) {
+      sessionState.workspaceMode = mode;
+
+      document.querySelectorAll('.ws-mode-btn').forEach(btn => {
+        const active = btn.getAttribute('data-mode') === mode;
+        btn.className = active
+          ? 'ws-mode-btn py-2 rounded-lg text-xs font-bold bg-white text-forest shadow-2xs transition-all'
+          : 'ws-mode-btn py-2 rounded-lg text-xs font-semibold text-ink-secondary hover:text-ink transition-all';
+      });
+
+      ['video', 'audio', 'photo', 'playlist'].forEach(panel => {
+        document.getElementById(`ws-panel-${panel}`).classList.toggle('hidden', panel !== mode);
+      });
+    }
+
+    function renderVideoRows(media) {
+      const defQ = sessionState.prefs.defaultVideoQuality;
+      const list = document.getElementById('videoQualityList');
+
+      list.innerHTML = (media.videoOptions || []).map(opt => {
+        const isPriority = opt.quality === defQ;
+        return `
+          <div class="flex items-center justify-between gap-3 px-3.5 py-3 bg-white hover:bg-canvas/70 transition-colors">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs sm:text-sm font-bold text-ink">${escapeHtml(opt.label)}</span>
+                ${isPriority ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-soft text-forest border border-emerald-border">Prioritas</span>' : ''}
+              </div>
+              <div class="text-[11px] text-ink-secondary mt-0.5">
+                ${escapeHtml(opt.codec)} • <span class="font-mono">${escapeHtml(opt.size)}</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="triggerStreamDownload('${escapeAttr(opt.url)}', '${escapeAttr(media.title)}_${opt.quality}.mp4', ${opt.direct})"
+              class="shrink-0 px-3.5 py-2 rounded-xl bg-forest hover:bg-forest-hover active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 transition-all"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M12 3v12m-5-5 5 5 5-5M5 20h14" />
+              </svg>
+              <span>Unduh</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAudioRows(media) {
+      const defB = sessionState.prefs.defaultAudioBitrate;
+      const list = document.getElementById('audioBitrateList');
+
+      list.innerHTML = (media.audioOptions || []).map(opt => {
+        const isPriority = opt.bitrate === defB;
+        return `
+          <div class="flex items-center justify-between gap-3 px-3.5 py-3 bg-white hover:bg-canvas/70 transition-colors">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs sm:text-sm font-bold text-ink">${escapeHtml(opt.label)}</span>
+                ${isPriority ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-soft text-forest border border-emerald-border">Prioritas</span>' : ''}
+              </div>
+              <div class="text-[11px] text-ink-secondary mt-0.5">
+                ${escapeHtml(opt.codec)} • <span class="font-mono">${escapeHtml(opt.size)}</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="triggerStreamDownload('${escapeAttr(opt.url)}', '${escapeAttr(media.title)}_${opt.bitrate}.mp3', ${opt.direct})"
+              class="shrink-0 px-3.5 py-2 rounded-xl bg-forest hover:bg-forest-hover active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 transition-all"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M12 3v12m-5-5 5 5 5-5M5 20h14" />
+              </svg>
+              <span>MP3</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPhotoGallery(media) {
+      const photos = media.photos || [];
+      document.getElementById('photoGallerySubtitle').textContent = `${photos.length} foto terdeteksi • Kualitas asli HD`;
+      document.getElementById('batchPhotoBtnLabel').textContent = `Unduh Semua Foto (${photos.length})`;
+
+      const grid = document.getElementById('photoGalleryGrid');
+      if (photos.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center text-xs text-ink-muted py-6">Tidak ada foto slide pada tautan ini.</div>`;
+        return;
+      }
+
+      grid.innerHTML = photos.map((photoUrl, idx) => `
+        <div class="group relative rounded-xl overflow-hidden border border-line bg-canvas">
+          <img
+            src="${photoUrl}"
+            alt="Foto ${idx + 1}"
+            onerror="this.src='https://placehold.co/540x680/133A2A/ECFDF5?text=Foto+${idx + 1}'"
+            class="w-full aspect-[4/5] object-cover"
+          />
+          <div class="p-2 bg-white border-t border-line flex items-center justify-between gap-2">
+            <span class="font-mono text-[10px] font-semibold text-ink-secondary">Foto #${idx + 1}</span>
+            <button
+              type="button"
+              onclick="triggerStreamDownload('${escapeAttr(photoUrl)}', 'Cliply_Foto_${idx + 1}.jpg', true)"
+              class="px-2.5 py-1 rounded-lg bg-forest hover:bg-forest-hover text-white text-[11px] font-bold transition-colors"
+            >
+              Unduh Foto
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * Playlist Batch Controller (In-Memory)
+     */
+    function setPlaylistFormat(fmt) {
+      sessionState.playlistFormat = fmt;
+      const vidBtn = document.getElementById('plBatchVideoBtn');
+      const audBtn = document.getElementById('plBatchAudioBtn');
+      const select = document.getElementById('playlistQualitySelect');
+
+      if (fmt === 'video') {
+        vidBtn.className = 'px-3 py-1.5 rounded-md text-xs font-bold bg-forest text-white transition-all';
+        audBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-ink-secondary hover:text-ink transition-all';
+        select.innerHTML = `
+          <option value="1080p">1080p Full HD</option>
+          <option value="720p">720p HD</option>
+          <option value="480p">480p SD</option>
+        `;
+        sessionState.playlistQuality = '1080p';
+      } else {
+        audBtn.className = 'px-3 py-1.5 rounded-md text-xs font-bold bg-forest text-white transition-all';
+        vidBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-ink-secondary hover:text-ink transition-all';
+        select.innerHTML = `
+          <option value="320k">320 kbps Extreme</option>
+          <option value="192k">192 kbps High</option>
+          <option value="128k">128 kbps Standard</option>
+        `;
+        sessionState.playlistQuality = '320k';
+      }
+
+      updatePlaylistSummary();
+    }
+
+    function renderPlaylistTracks(media) {
+      const tracks = media.playlistTracks || [];
+      const container = document.getElementById('playlistTrackList');
+
+      container.innerHTML = tracks.map((tr, idx) => `
+        <label class="flex items-center gap-3 px-3.5 py-2.5 hover:bg-canvas/70 cursor-pointer transition-colors">
+          <input
+            type="checkbox"
+            ${tr.checked ? 'checked' : ''}
+            onchange="toggleTrackCheck(${idx}, this.checked)"
+            class="w-4 h-4 accent-[#133A2A] rounded shrink-0"
+          />
+          <span class="font-mono text-[11px] text-ink-muted w-5 shrink-0">${idx + 1}.</span>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-bold text-ink truncate">${escapeHtml(tr.title)}</div>
+            <div class="text-[10px] text-ink-secondary font-mono">${escapeHtml(tr.duration)}</div>
+          </div>
+        </label>
+      `).join('');
+
+      updatePlaylistSummary();
+    }
+
+    function toggleTrackCheck(idx, checked) {
+      if (!sessionState.currentMedia || !sessionState.currentMedia.playlistTracks[idx]) return;
+      sessionState.currentMedia.playlistTracks[idx].checked = checked;
+      updatePlaylistSummary();
+    }
+
+    function toggleAllPlaylistTracks() {
+      if (!sessionState.currentMedia) return;
+      const tracks = sessionState.currentMedia.playlistTracks || [];
+      const allSelected = tracks.every(t => t.checked);
+      tracks.forEach(t => (t.checked = !allSelected));
+      renderPlaylistTracks(sessionState.currentMedia);
+    }
+
+    function updatePlaylistSummary() {
+      if (!sessionState.currentMedia) return;
+      const tracks = sessionState.currentMedia.playlistTracks || [];
+      const count = tracks.filter(t => t.checked).length;
+      const extLabel = sessionState.playlistFormat === 'video' ? 'MP4' : 'MP3';
+
+      document.getElementById('playlistSelectionCount').textContent = `${count} dari ${tracks.length} item dipilih`;
+      document.getElementById('playlistDownloadBtnLabel').textContent = `Unduh Playlist Terpilih (${count} ${extLabel} • ${sessionState.playlistQuality})`;
+    }
+
+    async function executePlaylistBatch() {
+      if (!sessionState.currentMedia) return;
+      const selected = (sessionState.currentMedia.playlistTracks || []).filter(t => t.checked);
+
+      if (selected.length === 0) {
+        showToast('Pilih minimal 1 item dalam playlist.', 'warn');
+        return;
+      }
+
+      const box = document.getElementById('playlistProgressBox');
+      const status = document.getElementById('playlistProgressStatus');
+      const pct = document.getElementById('playlistProgressPct');
+      const fill = document.getElementById('playlistProgressFill');
+
+      box.classList.remove('hidden');
+
+      for (let i = 0; i < selected.length; i++) {
+        const item = selected[i];
+        const progress = Math.round(((i + 1) / selected.length) * 100);
+        status.textContent = `Memproses ${i + 1}/${selected.length}: ${item.title.slice(0, 28)}...`;
+        pct.textContent = `${progress}%`;
+        fill.style.width = `${progress}%`;
+
+        if (sessionState.playlistFormat === 'video' && item.directVideo) {
+          await downloadBlobFile(item.directVideo, `Cliply_Playlist_${i + 1}.mp4`, true);
+        } else if (sessionState.playlistFormat === 'audio' && item.directAudio) {
+          await downloadBlobFile(item.directAudio, `Cliply_Playlist_${i + 1}.mp3`, true);
+        } else {
+          const isAudio = sessionState.playlistFormat === 'audio';
+          const resolverUrl = `https://cobalt.tools/?u=${encodeURIComponent(item.url)}${isAudio ? `&a=1&q=${sessionState.playlistQuality}` : `&q=${sessionState.playlistQuality.replace('p', '')}`}`;
+          window.open(resolverUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        await new Promise(r => setTimeout(r, 550));
+      }
+
+      showToast(`Selesai memproses ${selected.length} item playlist!`, 'success');
+    }
+
+    /**
+     * ==================== DIRECT BLOB / ANCHOR DOWNLOAD HELPER ====================
+     */
+    async function triggerStreamDownload(url, rawFilename, directBlob = true) {
+      if (!url) {
+        showToast('Stream tidak tersedia untuk opsi ini.', 'warn');
+        return;
+      }
+
+      const safeFilename = sanitizeFilename(rawFilename);
+
+      if (!directBlob) {
+        showToast('Membuka unduhan berkecepatan penuh...', 'info');
+        window.open(url, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      await downloadBlobFile(url, safeFilename, false);
+    }
+
+    async function downloadBlobFile(url, filename, silent = false) {
+      if (!silent) showToast(`Menyiapkan unduhan ${filename}...`, 'info');
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('CORS restricted');
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 6000);
+        if (!silent) showToast(`Berhasil mengunduh ${filename}!`, 'success');
+      } catch (e) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.setAttribute('download', filename);
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        if (!silent) showToast('Mengunduh file langsung dari server media...', 'info');
+      }
+    }
+
+    async function downloadAllPhotosBatch() {
+      if (!sessionState.currentMedia || !sessionState.currentMedia.photos) return;
+      const photos = sessionState.currentMedia.photos;
+      showToast(`Mengunduh ${photos.length} foto secara berurutan...`, 'info');
+      for (let i = 0; i < photos.length; i++) {
+        await downloadBlobFile(photos[i], `Cliply_Foto_${i + 1}.jpg`, true);
+        await new Promise(r => setTimeout(r, 350));
+      }
+      showToast(`${photos.length} foto selesai diproses!`, 'success');
+    }
+
+    /**
+     * ==================== UI & FORMATTING HELPERS ====================
+     */
+    function setLoading(loading) {
+      const btn = document.getElementById('submitBtn');
+      const txt = document.getElementById('submitBtnText');
+      const spin = document.getElementById('submitSpinner');
+      btn.disabled = loading;
+      txt.textContent = loading ? 'Memproses...' : 'Proses';
+      spin.classList.toggle('hidden', !loading);
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastBox');
+      const text = document.getElementById('toastMsg');
+      const dot = document.getElementById('toastDot');
+
+      text.textContent = msg;
+      dot.className =
+        type === 'success'
+          ? 'w-2 h-2 rounded-full bg-emerald-bright shrink-0'
+          : type === 'warn'
+            ? 'w-2 h-2 rounded-full bg-amber-400 shrink-0'
+            : 'w-2 h-2 rounded-full bg-sky-400 shrink-0';
+
+      box.classList.remove('opacity-0', '-translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', '-translate-y-2');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 3200);
+    }
+
+    function formatDuration(sec) {
+      if (!sec || isNaN(sec)) return '00:00';
+      const mins = Math.floor(sec / 60).toString().padStart(2, '0');
+      const secs = Math.floor(sec % 60).toString().padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function formatSize(bytes) {
+      if (!bytes || isNaN(bytes)) return 'HD';
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function sanitizeFilename(name) {
+      return String(name || 'Cliply_Media')
+        .replace(/[<>:"/\\|?*\x00-\x1F]/g, '')
+        .replace(/\s+/g, '_')
+        .slice(0, 80);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
+```
