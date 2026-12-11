@@ -16,6 +16,7 @@
     .btn-primary { background: linear-gradient(135deg, #133A2A 0%, #1B543D 100%); transition: all 0.2s ease; }
     .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
     .chip-active { background-color: #133A2A; color: #FFFFFF; border-color: #133A2A; }
     .chip-idle { background-color: #FFFFFF; color: #3D5248; border-color: #DCE5E0; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -67,7 +68,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-medium text-slate-500 mb-1">Default Audio MP3</label>
+            <label class="block text-[11px] font-medium text-slate-500 mb-1">Default Audio</label>
             <select id="defaultAudioQ" class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-slate-800 focus:outline-none focus:border-emerald-700">
               <option value="320k" selected>320 kbps (Studio)</option>
               <option value="256k">256 kbps (Tinggi)</option>
@@ -88,7 +89,7 @@
     <section class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
       <div class="space-y-1">
         <h1 class="text-lg sm:text-xl font-bold tracking-tight text-[#0F241B]">Unduh Media Lintas Platform</h1>
-        <p class="text-xs text-slate-500">Mendukung YouTube, TikTok, Instagram Reels, Foto Slide, Audio MP3, dan Playlist.</p>
+        <p class="text-xs text-slate-500">Mendukung YouTube, TikTok, Foto Slide, Audio, dan Playlist.</p>
       </div>
 
       <!-- URL Input Box -->
@@ -102,7 +103,7 @@
           inputmode="url"
           autocomplete="off"
           spellcheck="false"
-          placeholder="Tempel tautan YouTube, TikTok, IG, atau Playlist..."
+          placeholder="Tempel tautan YouTube, TikTok, atau Playlist..."
           class="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none py-2 pr-2"
         />
         <button id="clearBtn" type="button" title="Hapus" class="hidden p-1.5 text-slate-400 hover:text-slate-600">
@@ -117,7 +118,7 @@
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="modeSelector">
         <button type="button" data-mode="auto" class="mode-pill chip-active shrink-0 px-3 py-1.5 rounded-xl border text-xs font-semibold transition">Otomatis</button>
         <button type="button" data-mode="video" class="mode-pill chip-idle shrink-0 px-3 py-1.5 rounded-xl border text-xs font-semibold transition">Video MP4</button>
-        <button type="button" data-mode="audio" class="mode-pill chip-idle shrink-0 px-3 py-1.5 rounded-xl border text-xs font-semibold transition">Audio MP3</button>
+        <button type="button" data-mode="audio" class="mode-pill chip-idle shrink-0 px-3 py-1.5 rounded-xl border text-xs font-semibold transition">Audio</button>
         <button type="button" data-mode="photo" class="mode-pill chip-idle shrink-0 px-3 py-1.5 rounded-xl border text-xs font-semibold transition">Foto / Slide</button>
         <button type="button" data-mode="playlist" class="mode-pill chip-idle shrink-0 px-3 py-1.5 rounded-xl border text-xs font-semibold transition">Playlist</button>
       </div>
@@ -133,7 +134,6 @@
         <div class="flex items-center gap-3">
           <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>YouTube & Playlist</span>
           <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-slate-900"></span>TikTok No-WM</span>
-          <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>IG Video & Foto</span>
         </div>
         <span class="text-emerald-700 font-medium">Gratis</span>
       </div>
@@ -163,19 +163,17 @@
         </div>
       </div>
 
-      <!-- Single Media Controls (Video MP4 / Audio MP3) -->
+      <!-- Single Media Controls -->
       <div id="singleMediaPanel" class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
-        <!-- Format Switcher -->
         <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#F4F7F5] rounded-2xl">
           <button type="button" id="tabVideoBtn" class="py-2 rounded-xl text-xs font-bold bg-white text-[#133A2A] shadow-sm transition flex items-center justify-center gap-1.5">
             <i data-lucide="video" class="w-3.5 h-3.5"></i> Video MP4
           </button>
           <button type="button" id="tabAudioBtn" class="py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 transition flex items-center justify-center gap-1.5">
-            <i data-lucide="music" class="w-3.5 h-3.5"></i> Audio MP3
+            <i data-lucide="music" class="w-3.5 h-3.5"></i> Audio
           </button>
         </div>
 
-        <!-- Quality Grid -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <span id="qualityLabel" class="text-xs font-semibold text-slate-700">Pilih Resolusi Video</span>
@@ -184,7 +182,6 @@
           <div id="qualityGrid" class="grid grid-cols-3 gap-2"></div>
         </div>
 
-        <!-- Download Trigger -->
         <button id="downloadSingleBtn" type="button" class="btn-primary w-full py-3.5 px-4 rounded-2xl text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md">
           <i data-lucide="download" class="w-4 h-4 text-emerald-300"></i>
           <span id="downloadSingleText">Download MP4 (1080p)</span>
@@ -218,7 +215,7 @@
           </div>
           <div class="flex items-center gap-1.5 bg-[#F4F7F5] p-1 rounded-xl">
             <button type="button" id="plFormatVideo" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-[#133A2A] shadow-sm">Video MP4</button>
-            <button type="button" id="plFormatAudio" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-500">Audio MP3</button>
+            <button type="button" id="plFormatAudio" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-500">Audio</button>
           </div>
         </div>
 
@@ -231,7 +228,6 @@
           </select>
         </div>
 
-        <!-- Progress Bar -->
         <div id="plProgressWrap" class="hidden space-y-1.5">
           <div class="flex justify-between text-[11px] font-semibold text-emerald-800">
             <span id="plProgressLabel">Memproses antrean...</span>
@@ -259,16 +255,23 @@
 
   <script>
     // =========================================================================
-    // KONFIGURASI CLOUDFLARE WORKER ANDA
+    // KONFIGURASI CLOUDFLARE WORKER
     // =========================================================================
     const WORKER_URL = "https://nameless-breeze-f3b3.ihsanislam327.workers.dev";
 
-    // State hanya hidup di RAM selama tab terbuka (0% localStorage / cookies)
+    // Instance Piped untuk daftar playlist (bisa mati, tambah/ganti jika perlu)
+    const PIPED_LIST = [
+      "https://pipedapi.kavin.rocks",
+      "https://pipedapi.adminforge.de",
+      "https://pipedapi.leptons.xyz"
+    ];
+
+    // State hanya hidup di RAM selama tab terbuka
     const state = {
       url: "",
       platform: "unknown",
-      selectedMode: "auto",     // auto | video | audio | photo | playlist
-      activeTab: "video",       // video | audio
+      selectedMode: "auto",
+      activeTab: "video",
       videoQuality: "1080p",
       audioQuality: "320k",
       resolvedData: null,
@@ -292,7 +295,6 @@
       { id: "64k", label: "64 kbps", sub: "Suara / Podcast" }
     ];
 
-    // DOM Elements
     const el = {
       urlInput: document.getElementById("urlInput"),
       clearBtn: document.getElementById("clearBtn"),
@@ -339,7 +341,11 @@
 
     lucide.createIcons();
 
-    // Preferensi Panel
+    // Escape HTML agar aman dari injeksi lewat judul / URL
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    // ---------------- Preferensi ----------------
     el.prefToggleBtn.addEventListener("click", () => {
       el.prefPanel.classList.toggle("hidden");
     });
@@ -354,7 +360,7 @@
       if (state.activeTab === "audio") renderQualityOptions();
     });
 
-    // Input & Clipboard
+    // ---------------- Input & Clipboard ----------------
     el.urlInput.addEventListener("input", () => {
       el.clearBtn.classList.toggle("hidden", !el.urlInput.value.trim());
     });
@@ -381,7 +387,7 @@
       }
     });
 
-    // Mode Pills
+    // ---------------- Mode Pills ----------------
     document.querySelectorAll(".mode-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".mode-pill").forEach((b) => {
@@ -394,7 +400,7 @@
       });
     });
 
-    // Deteksi Platform & Tipe Tautan
+    // ---------------- Deteksi Platform ----------------
     function detectSource(rawUrl) {
       let platform = "web";
       if (/youtube\.com|youtu\.be/i.test(rawUrl)) platform = "youtube";
@@ -407,11 +413,11 @@
     }
 
     function extractYouTubeId(url) {
-      const m = url.match(/(?:v=|\/shorts\/|youtu\.be\/|\/embed\/)([a-zA-Z0-9_-]{11})/);
+      const m = url.match(/(?:v=|\/shorts\/|youtu\.be\/|\/embed\/|\/live\/)([a-zA-Z0-9_-]{11})/);
       return m ? m[1] : null;
     }
 
-    // Proses Tautan Utama
+    // ---------------- Proses Tautan ----------------
     el.processBtn.addEventListener("click", processLink);
     el.urlInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") processLink();
@@ -433,14 +439,11 @@
       state.platform = platform;
 
       try {
-        // Jika mode Playlist atau terdeteksi parameter playlist
         if (state.selectedMode === "playlist" || (state.selectedMode === "auto" && isPlaylist && platform === "youtube")) {
           await setupPlaylistView(rawUrl);
-          setLoading(false);
           return;
         }
 
-        // Ambil metadata & link langsung dari Cloudflare Worker
         const modeToFetch = state.selectedMode === "audio" ? "audio" : "video";
         const qualToFetch = modeToFetch === "audio" ? state.audioQuality : state.videoQuality;
 
@@ -453,28 +456,32 @@
         state.resolvedData = data;
         renderResolvedResult(data, platform, isPhotoHint);
       } catch (err) {
-        // Jika Worker mengembalikan error untuk YouTube, tampilkan panel pilihan agar user tetap bisa mencoba mode spesifik
-        if (platform === "youtube") {
-          const ytId = extractYouTubeId(rawUrl);
-          renderFallbackYouTubeCard(rawUrl, ytId);
-          showStatus(err.message || "Tautan siap dipilih format unduhannya.", "warn");
-        } else {
-          showStatus(err.message || "Gagal memproses tautan. Pastikan tautan bersifat publik.", "error");
-        }
+        el.resultSection.classList.add("hidden");
+        showStatus(err.message || "Gagal memproses tautan. Pastikan tautan bersifat publik.", "error");
       } finally {
         setLoading(false);
       }
     }
 
     async function callWorker(payload) {
-      const res = await fetch(WORKER_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      const json = await res.json();
+      const body = Object.assign({}, payload);
+      if (body.quality === "4K") body.quality = "2160p";
+
+      let res, json;
+      try {
+        res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        json = await res.json();
+      } catch {
+        throw new Error("Worker tidak merespons dengan benar. Cek deploy Worker.");
+      }
+
       if (!res.ok || json.status === "error") {
-        throw new Error(json.message || "Server media tidak merespons.");
+        const d = Array.isArray(json.detail) ? "\n" + json.detail.join("\n") : "";
+        throw new Error((json.message || "Server media tidak merespons.") + d);
       }
       return json;
     }
@@ -511,24 +518,7 @@
       }
     }
 
-    function renderFallbackYouTubeCard(rawUrl, ytId) {
-      el.resultSection.classList.remove("hidden");
-      el.platformBadge.textContent = "YOUTUBE";
-      el.typeTag.textContent = "PILIH FORMAT";
-      el.mediaTitle.textContent = ytId ? `YouTube Video (${ytId})` : "YouTube Media";
-      el.mediaSub.textContent = rawUrl;
-      if (ytId) {
-        el.mediaThumb.src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
-        el.mediaThumb.classList.remove("hidden");
-        el.mediaThumbFallback.classList.add("hidden");
-      }
-      el.photoPanel.classList.add("hidden");
-      el.playlistPanel.classList.add("hidden");
-      el.singleMediaPanel.classList.remove("hidden");
-      switchSingleTab(state.selectedMode === "audio" ? "audio" : "video");
-    }
-
-    // Tab Video / MP3 pada Single Media
+    // ---------------- Tab Video / Audio ----------------
     el.tabVideoBtn.addEventListener("click", () => switchSingleTab("video"));
     el.tabAudioBtn.addEventListener("click", () => switchSingleTab("audio"));
 
@@ -542,8 +532,8 @@
       } else {
         el.tabAudioBtn.className = "py-2 rounded-xl text-xs font-bold bg-white text-[#133A2A] shadow-sm transition flex items-center justify-center gap-1.5";
         el.tabVideoBtn.className = "py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 transition flex items-center justify-center gap-1.5";
-        el.qualityLabel.textContent = "Pilih Bitrate Audio MP3";
-        el.qualityHint.textContent = "Ekstrak Audio Jernih";
+        el.qualityLabel.textContent = "Pilih Kualitas Audio";
+        el.qualityHint.textContent = "Ekstrak Audio";
       }
       renderQualityOptions();
     }
@@ -574,31 +564,30 @@
         });
       });
 
-      const labelExt = state.activeTab === "video" ? `MP4 (${state.videoQuality})` : `MP3 (${state.audioQuality})`;
+      const labelExt = state.activeTab === "video" ? `MP4 (${state.videoQuality})` : `Audio (${state.audioQuality})`;
       el.downloadSingleText.textContent = `Download ${labelExt}`;
     }
 
-    // Eksekusi Unduhan Single Media (Video / MP3)
+    // ---------------- Unduh Single Media ----------------
     el.downloadSingleBtn.addEventListener("click", async () => {
       const isAudio = state.activeTab === "audio";
       const quality = isAudio ? state.audioQuality : state.videoQuality;
-      const defaultName = isAudio ? `cliply-audio-${quality}.mp3` : `cliply-video-${quality}.mp4`;
+      const defaultName = isAudio ? `cliply-audio-${quality}.m4a` : `cliply-video-${quality}.mp4`;
 
       el.downloadSingleBtn.disabled = true;
       el.downloadSingleText.textContent = "Menyiapkan file unduhan...";
 
       try {
-        // Jika TikTok sudah punya direct link dari proses awal
+        // TikTok: link langsung sudah ada dari proses awal
         if (state.resolvedData && state.resolvedData.platform === "tiktok") {
           const direct = isAudio ? state.resolvedData.audioUrl : state.resolvedData.videoUrl;
           if (direct) {
-            await triggerFileDownload(direct, defaultName);
+            await triggerFileDownload(direct, isAudio ? "cliply-audio.mp3" : "cliply-video.mp4");
             showStatus("Unduhan dimulai! Periksa bilah unduhan browser Anda.", "success");
             return;
           }
         }
 
-        // Minta link spesifik sesuai kualitas ke Cloudflare Worker
         const fresh = await callWorker({
           url: state.url,
           mode: isAudio ? "audio" : "video",
@@ -612,17 +601,24 @@
         if (!finalUrl) throw new Error("Tautan file untuk kualitas ini belum tersedia.");
 
         await triggerFileDownload(finalUrl, fresh.filename || defaultName);
-        showStatus("Unduhan berhasil dimulai di browser Anda.", "success");
+
+        const noSound = !isAudio && fresh.videoHasAudio === false;
+        showStatus(
+          noSound
+            ? "Video ini tanpa suara di kualitas ini. Coba 720p atau 360p."
+            : "Unduhan berhasil dimulai di browser Anda.",
+          noSound ? "warn" : "success"
+        );
       } catch (err) {
-        showStatus(err.message || "Gagal mengunduh file. Coba pilih kualitas lain (misal 720p atau 128k).", "error");
+        showStatus(err.message || "Gagal mengunduh file. Coba pilih kualitas lain.", "error");
       } finally {
         el.downloadSingleBtn.disabled = false;
-        const labelExt = isAudio ? `MP3 (${quality})` : `MP4 (${quality})`;
+        const labelExt = isAudio ? `Audio (${quality})` : `MP4 (${quality})`;
         el.downloadSingleText.textContent = `Download ${labelExt}`;
       }
     });
 
-    // Foto / Carousel Renderer & Downloader
+    // ---------------- Foto / Carousel ----------------
     function renderPhotoGrid(images) {
       el.photoCountText.textContent = `${images.length} foto resolusi asli ditemukan`;
       if (!images.length) {
@@ -632,10 +628,10 @@
 
       el.photoGrid.innerHTML = images.map((imgUrl, idx) => `
         <div class="group relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 aspect-[4/5]">
-          <img src="${imgUrl}" alt="Slide ${idx + 1}" class="w-full h-full object-cover" loading="lazy" />
+          <img src="${esc(imgUrl)}" alt="Slide ${idx + 1}" class="w-full h-full object-cover" loading="lazy" />
           <div class="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex items-center justify-between">
             <span class="text-[10px] font-bold text-white">#${idx + 1}</span>
-            <button type="button" data-img="${imgUrl}" data-idx="${idx + 1}" class="dl-single-photo px-2.5 py-1 rounded-lg bg-white text-[#133A2A] text-[10px] font-bold shadow hover:bg-emerald-50">
+            <button type="button" data-img="${esc(imgUrl)}" data-idx="${idx + 1}" class="dl-single-photo px-2.5 py-1 rounded-lg bg-white text-[#133A2A] text-[10px] font-bold shadow hover:bg-emerald-50">
               Unduh
             </button>
           </div>
@@ -659,7 +655,7 @@
       }
     });
 
-    // Playlist Batch View
+    // ---------------- Playlist ----------------
     async function setupPlaylistView(rawUrl) {
       el.resultSection.classList.remove("hidden");
       el.singleMediaPanel.classList.add("hidden");
@@ -676,11 +672,11 @@
       el.mediaThumb.classList.add("hidden");
       el.mediaThumbFallback.classList.remove("hidden");
 
-      // Ambil daftar video dari endpoint publik Piped / Invidious untuk ID playlist
       let items = [];
-      try {
-        const res = await fetch(`https://pipedapi.kavin.rocks/playlists/${encodeURIComponent(listId)}`);
-        if (res.ok) {
+      for (const base of PIPED_LIST) {
+        try {
+          const res = await fetch(`${base}/playlists/${encodeURIComponent(listId)}`);
+          if (!res.ok) continue;
           const pData = await res.json();
           if (pData.name) el.mediaTitle.textContent = pData.name;
           if (pData.thumbnailUrl) {
@@ -696,16 +692,16 @@
               checked: true
             }));
           }
-        }
-      } catch (_) {}
+          if (items.length) break;
+        } catch (_) {}
+      }
 
-      // Jika daftar otomatis dibatasi, tetap sediakan input manual multi-link / single item dari URL
       if (!items.length) {
         const vidId = extractYouTubeId(rawUrl);
         items = vidId
           ? [{ index: 1, title: `Video Utama Playlist (${vidId})`, url: `https://www.youtube.com/watch?v=${vidId}`, checked: true }]
           : [{ index: 1, title: "Tautan Playlist", url: rawUrl, checked: true }];
-        el.playlistInfoText.textContent = "Pilih format & kualitas batch untuk playlist ini";
+        el.playlistInfoText.textContent = "Daftar playlist tidak bisa dimuat, hanya 1 item tersedia";
       } else {
         el.playlistInfoText.textContent = `${items.length} item ditemukan dalam playlist`;
       }
@@ -733,9 +729,9 @@
         el.plFormatAudio.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-[#133A2A] shadow-sm";
         el.plFormatVideo.className = "px-2.5 py-1 rounded-lg text-xs font-bold text-slate-500";
         el.plQualitySelect.innerHTML = `
-          <option value="320k">320 kbps Studio (MP3)</option>
-          <option value="192k" selected>192 kbps Standar (MP3)</option>
-          <option value="128k">128 kbps Ringan (MP3)</option>
+          <option value="320k">320 kbps Studio</option>
+          <option value="192k" selected>192 kbps Standar</option>
+          <option value="128k">128 kbps Ringan</option>
         `;
       }
     }
@@ -745,7 +741,7 @@
         <label class="flex items-center gap-3 p-2.5 rounded-2xl border border-slate-200/80 bg-white hover:bg-slate-50 cursor-pointer transition">
           <input type="checkbox" data-plidx="${idx}" class="pl-check w-4 h-4 accent-[#133A2A] rounded" ${item.checked ? "checked" : ""} />
           <span class="text-[11px] font-bold text-slate-400 w-5">${item.index}.</span>
-          <span class="text-xs font-medium text-slate-800 line-clamp-1 flex-1">${item.title}</span>
+          <span class="text-xs font-medium text-slate-800 line-clamp-1 flex-1">${esc(item.title)}</span>
         </label>
       `).join("");
 
@@ -785,7 +781,8 @@
           });
           const dl = isAudio ? (res.audioUrl || res.downloadUrl) : (res.videoUrl || res.downloadUrl);
           if (dl) {
-            const safeName = item.title.replace(/[^a-z0-9]/gi, "_").slice(0, 40) + (isAudio ? ".mp3" : ".mp4");
+            const ext = isAudio ? ((res.filename || "").split(".").pop() || "m4a") : "mp4";
+            const safeName = item.title.replace(/[^a-z0-9]/gi, "_").slice(0, 40) + "." + ext;
             await triggerFileDownload(dl, safeName);
             successCount++;
           }
@@ -794,10 +791,13 @@
       }
 
       el.downloadPlaylistBtn.disabled = false;
-      showStatus(`Selesai memproses ${successCount} dari ${selected.length} item playlist.`, successCount ? "success" : "error");
+      showStatus(
+        `Selesai memproses ${successCount} dari ${selected.length} item playlist.`,
+        successCount ? "success" : "error"
+      );
     });
 
-    // Helper Trigger Unduhan File
+    // ---------------- Helper ----------------
     async function triggerFileDownload(fileUrl, filename) {
       try {
         const a = document.createElement("a");
@@ -826,7 +826,7 @@
         success: "bg-emerald-50 text-emerald-900 border border-emerald-200",
         info: "bg-slate-100 text-slate-700 border border-slate-200"
       };
-      el.statusBox.className = `rounded-2xl p-3.5 text-xs flex items-center gap-2.5 animate-fade-up ${styles[type] || styles.info}`;
+      el.statusBox.className = `rounded-2xl p-3.5 text-xs flex items-start gap-2.5 whitespace-pre-wrap break-all animate-fade-up ${styles[type] || styles.info}`;
       el.statusBox.textContent = msg;
       el.statusBox.classList.remove("hidden");
     }
